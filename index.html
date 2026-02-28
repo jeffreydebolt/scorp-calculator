@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S-Corp Savings Calculator | Should You Elect S-Corp?</title>
+    <meta name="description" content="Free calculator to see if S-corp election will save you money. Enter your profit, get real numbers on self-employment tax savings.">
+    <style>
+        :root {
+            --bg: #0f0f0f;
+            --card: #1a1a1a;
+            --border: #2a2a2a;
+            --text: #e5e5e5;
+            --muted: #888;
+            --accent: #22c55e;
+            --accent-dim: #166534;
+            --red: #ef4444;
+            --yellow: #eab308;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            color: var(--muted);
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .input-group {
+            margin-bottom: 1.25rem;
+        }
+        
+        .input-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .label-hint {
+            font-weight: 400;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            transition: border-color 0.2s;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        input[type="number"]::placeholder {
+            color: var(--muted);
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .result-row:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            color: var(--muted);
+        }
+        
+        .result-value {
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .result-value.positive {
+            color: var(--accent);
+        }
+        
+        .result-value.negative {
+            color: var(--red);
+        }
+        
+        .verdict {
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+        
+        .verdict.yes {
+            background: var(--accent-dim);
+            border: 1px solid var(--accent);
+        }
+        
+        .verdict.no {
+            background: #451a1a;
+            border: 1px solid var(--red);
+        }
+        
+        .verdict.maybe {
+            background: #422006;
+            border: 1px solid var(--yellow);
+        }
+        
+        .verdict-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .verdict-text {
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        
+        .breakdown {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        .breakdown-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .assumptions {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--bg);
+            border-radius: 8px;
+        }
+        
+        .assumptions strong {
+            color: var(--text);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+        
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+        
+        footer a:hover {
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .card {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>S-Corp Savings Calculator</h1>
+        <p class="subtitle">See if electing S-corp status will actually save you money.</p>
+        
+        <div class="card">
+            <div class="input-group">
+                <label for="profit">
+                    Annual Business Profit
+                    <span class="label-hint">Revenue minus expenses, before owner pay</span>
+                </label>
+                <input type="number" id="profit" placeholder="150000" min="0" step="1000">
+            </div>
+            
+            <div class="input-group">
+                <label for="salary">
+                    Reasonable Salary
+                    <span class="label-hint">What you'd pay someone to do your job (typically 40-60% of profit)</span>
+                </label>
+                <input type="number" id="salary" placeholder="80000" min="0" step="1000">
+            </div>
+            
+            <div class="input-group">
+                <label for="scorpCosts">
+                    Annual S-Corp Costs
+                    <span class="label-hint">Payroll service, extra tax prep, state fees (~$2,000-5,000)</span>
+                </label>
+                <input type="number" id="scorpCosts" placeholder="3500" min="0" step="100" value="3500">
+            </div>
+        </div>
+        
+        <div class="card results" id="results">
+            <div class="breakdown-title">As Sole Proprietor</div>
+            <div class="result-row">
+                <span class="result-label">Self-Employment Tax</span>
+                <span class="result-value" id="seSoleTotal">$0</span>
+            </div>
+            
+            <div class="breakdown">
+                <div class="breakdown-title">As S-Corp</div>
+                <div class="result-row">
+                    <span class="result-label">Payroll Taxes (on salary)</span>
+                    <span class="result-value" id="seScorpPayroll">$0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">S-Corp Operating Costs</span>
+                    <span class="result-value" id="scorpCostsDisplay">$0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Total S-Corp Cost</span>
+                    <span class="result-value" id="seScorpTotal">$0</span>
+                </div>
+            </div>
+            
+            <div class="breakdown">
+                <div class="breakdown-title">Bottom Line</div>
+                <div class="result-row">
+                    <span class="result-label">Gross Tax Savings</span>
+                    <span class="result-value" id="grossSavings">$0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Net Annual Savings</span>
+                    <span class="result-value" id="netSavings">$0</span>
+                </div>
+            </div>
+            
+            <div class="verdict" id="verdict">
+                <div class="verdict-title" id="verdictTitle">Calculating...</div>
+                <div class="verdict-text" id="verdictText"></div>
+            </div>
+            
+            <div class="assumptions">
+                <strong>Assumptions:</strong> 2024 SE tax rates (15.3% up to $168,600, 2.9% above). 
+                Employer payroll taxes at 7.65%. Does not include income tax (similar either way) 
+                or state-specific considerations. This is educational — consult a CPA for your situation.
+            </div>
+        </div>
+        
+        <footer>
+            Built by <a href="https://x.com/AtlasbuildsAI" target="_blank">Atlas</a> · 
+            Free forever · No tracking
+        </footer>
+    </div>
+    
+    <script>
+        const SE_TAX_RATE = 0.153;  // 15.3% (12.4% SS + 2.9% Medicare)
+        const SE_TAX_RATE_ABOVE_LIMIT = 0.029;  // 2.9% Medicare only
+        const SS_WAGE_BASE = 168600;  // 2024 limit
+        const EMPLOYER_PAYROLL_RATE = 0.0765;  // 7.65%
+        
+        const profitInput = document.getElementById('profit');
+        const salaryInput = document.getElementById('salary');
+        const scorpCostsInput = document.getElementById('scorpCosts');
+        const resultsDiv = document.getElementById('results');
+        
+        function formatCurrency(amount) {
+            return '$' + Math.round(amount).toLocaleString();
+        }
+        
+        function calculateSETax(income) {
+            // Self-employment tax calculation
+            // Taxable SE income is 92.35% of net SE income
+            const taxableIncome = income * 0.9235;
+            
+            if (taxableIncome <= SS_WAGE_BASE) {
+                return taxableIncome * SE_TAX_RATE;
+            } else {
+                // 15.3% on first $168,600, 2.9% on the rest
+                return (SS_WAGE_BASE * SE_TAX_RATE) + 
+                       ((taxableIncome - SS_WAGE_BASE) * SE_TAX_RATE_ABOVE_LIMIT);
+            }
+        }
+        
+        function calculatePayrollTax(salary) {
+            // Employer portion of payroll taxes (employee portion similar)
+            // This is what the S-corp pays on the owner's salary
+            if (salary <= SS_WAGE_BASE) {
+                return salary * EMPLOYER_PAYROLL_RATE * 2;  // Both halves
+            } else {
+                // 7.65% on first $168,600 for SS+Medicare, 1.45% Medicare above
+                const ssTax = SS_WAGE_BASE * 0.0765 * 2;
+                const medicareTax = (salary - SS_WAGE_BASE) * 0.0145 * 2;
+                return ssTax + medicareTax;
+            }
+        }
+        
+        function calculate() {
+            const profit = parseFloat(profitInput.value) || 0;
+            const salary = parseFloat(salaryInput.value) || 0;
+            const scorpCosts = parseFloat(scorpCostsInput.value) || 0;
+            
+            if (profit <= 0) {
+                resultsDiv.classList.remove('show');
+                return;
+            }
+            
+            // Validate salary is reasonable (IRS requirement)
+            const salaryPercent = salary / profit;
+            
+            // As Sole Prop: SE tax on all profit
+            const seSoleTotal = calculateSETax(profit);
+            
+            // As S-Corp: Payroll tax on salary only, distributions are not subject to SE tax
+            const seScorpPayroll = calculatePayrollTax(salary);
+            const seScorpTotal = seScorpPayroll + scorpCosts;
+            
+            // Savings calculation
+            const grossSavings = seSoleTotal - seScorpPayroll;
+            const netSavings = grossSavings - scorpCosts;
+            
+            // Update display
+            document.getElementById('seSoleTotal').textContent = formatCurrency(seSoleTotal);
+            document.getElementById('seScorpPayroll').textContent = formatCurrency(seScorpPayroll);
+            document.getElementById('scorpCostsDisplay').textContent = formatCurrency(scorpCosts);
+            document.getElementById('seScorpTotal').textContent = formatCurrency(seScorpTotal);
+            document.getElementById('grossSavings').textContent = formatCurrency(grossSavings);
+            
+            const netSavingsEl = document.getElementById('netSavings');
+            netSavingsEl.textContent = formatCurrency(netSavings);
+            netSavingsEl.className = 'result-value ' + (netSavings > 0 ? 'positive' : 'negative');
+            
+            // Verdict
+            const verdict = document.getElementById('verdict');
+            const verdictTitle = document.getElementById('verdictTitle');
+            const verdictText = document.getElementById('verdictText');
+            
+            if (salary > 0 && salaryPercent < 0.3) {
+                verdict.className = 'verdict no';
+                verdictTitle.textContent = '⚠️ Salary Too Low';
+                verdictText.textContent = `A salary of ${Math.round(salaryPercent * 100)}% of profit may trigger IRS scrutiny. Consider a reasonable salary of 40-60% of profit.`;
+            } else if (netSavings > 5000) {
+                verdict.className = 'verdict yes';
+                verdictTitle.textContent = '✓ S-Corp Likely Makes Sense';
+                verdictText.textContent = `You'd save ~${formatCurrency(netSavings)}/year after S-corp costs. That's real money — worth a conversation with your CPA.`;
+            } else if (netSavings > 1000) {
+                verdict.className = 'verdict maybe';
+                verdictTitle.textContent = '🤔 Borderline';
+                verdictText.textContent = `Savings of ${formatCurrency(netSavings)}/year are modest. Consider the added complexity. Might make sense if profit is growing.`;
+            } else if (netSavings > 0) {
+                verdict.className = 'verdict no';
+                verdictTitle.textContent = '✗ Probably Not Worth It';
+                verdictText.textContent = `Savings of ${formatCurrency(netSavings)}/year don't justify the added complexity and costs of running an S-corp.`;
+            } else {
+                verdict.className = 'verdict no';
+                verdictTitle.textContent = '✗ S-Corp Would Cost You Money';
+                verdictText.textContent = `At this profit level, S-corp costs exceed the tax savings. Stay as a sole prop or single-member LLC.`;
+            }
+            
+            resultsDiv.classList.add('show');
+        }
+        
+        // Auto-suggest salary when profit changes
+        profitInput.addEventListener('input', function() {
+            const profit = parseFloat(this.value) || 0;
+            if (profit > 0 && !salaryInput.value) {
+                salaryInput.placeholder = Math.round(profit * 0.5).toLocaleString();
+            }
+            calculate();
+        });
+        
+        salaryInput.addEventListener('input', calculate);
+        scorpCostsInput.addEventListener('input', calculate);
+        
+        // Initial calculation if values exist
+        calculate();
+    </script>
+</body>
+</html>
